@@ -1,22 +1,15 @@
 import Link from "next/link";
 
-export default async function Box() {
-  const response = await fetch(
-    "https://dummyjson.com/products/category/smartphones",
-    { next: { revalidate: 3600 } },
-  );
+export default async function Box({ params }) {
+  const { id } = await params;
+
+  const response = await fetch(`https://dummyjson.com/products/${id}`);
 
   if (!response.ok) {
-    throw new Error("Утасны мэдээлэл авахад алдаа гарлаа");
+    return <div>Утасны мэдээлэл авахад алдаа гарлаа</div>;
   }
 
-  const data = await response.json();
-  const phones = data.products ?? [];
-  const phone = phones[0];
-
-  if (!phone) {
-    throw new Error("Утасны мэдээлэл олдсонгүй");
-  }
+  const phone = await response.json();
 
   return (
     <main className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center px-6">
